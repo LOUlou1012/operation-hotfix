@@ -19,8 +19,8 @@ export async function searchShipments(query: string): Promise<Shipment[]> {
   return rows
     .filter((row) => {
       const normalized = normalizeCargoDetails(row.cargo_details)
-      return (
-        normalized?.item?.toLowerCase().includes(query.toLowerCase()) ?? false
+      return normalized.some((c) =>
+        c?.item.toLowerCase().includes(query.toLowerCase())
       )
     })
     .map((row) => ({

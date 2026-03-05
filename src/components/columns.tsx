@@ -11,7 +11,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { createSupabaseServerClient } from '@/lib/supabase-server'
 import type { Shipment } from '@/types/shipment'
+import { normalizeCargoDetails } from '@/utils/normalizeCargoDetails'
 import { ColumnDef } from '@tanstack/react-table'
 import { MoreHorizontal } from 'lucide-react'
 import { toast } from 'sonner'
@@ -43,15 +45,20 @@ export const columns: ColumnDef<Shipment>[] = [
     accessorKey: 'cargo_details',
     header: 'Cargo',
     cell: ({ row }) => {
-      const cargo = row.getValue<Shipment['cargo_details']>('cargo_details')
-      if (!cargo)
+      const cargos = normalizeCargoDetails(row.getValue('cargo_details'))
+      if (!cargos.length)
         return <span className='text-sm text-muted-foreground'>—</span>
-      return (
-        <div className='text-sm'>
-          <p className='font-medium'>{cargo.item}</p>
-          <p className='text-muted-foreground'>{cargo.weight_kg} kg</p>
-        </div>
-      )
+
+     return (
+      <div className='text-sm'>
+        {cargos.map((c, idx) => (
+          <div key={idx}>
+            <p className='font-medium'>{c?.item}</p>
+            <p className='text-muted-foreground'>{c?.weight_kg} kg</p>
+          </div>
+        ))}
+      </div>
+    )
     },
   },
   {
@@ -60,9 +67,14 @@ export const columns: ColumnDef<Shipment>[] = [
       const shipment = row.original
 
       const handleStatusUpdate = async (status: string) => {
-        const result = await updateShipmentStatus(shipment.id, status)
-        if (result.success) {
-          toast.success('Status updated successfully')
+        try {
+          const result = await updateShipmentStatus(shipment.id, status)
+          if (result.success) {
+            toast.success('Status updated successfully')
+          }
+        } catch (err: any) {
+          
+          toast.error(err.message) 
         }
       }
 

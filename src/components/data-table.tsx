@@ -50,17 +50,33 @@ export function DataTable<TData, TValue>({
     getSortedRowModel: getSortedRowModel(),
   })
 
+
+  // INI CODE GAGALNYA
+  // useEffect(() => {
+  //   const params = new URLSearchParams(searchParams.toString())
+  //   if (sorting.length > 0) {
+  //     params.set('sort', sorting[0].id)
+  //     params.set('desc', String(sorting[0].desc))
+  //   } else {
+  //     params.delete('sort')
+  //     params.delete('desc')
+  //   }
+  //   router.push(`/dashboard?${params.toString()}`)
+  // }, [table.getState().sorting, searchParams, router]) ini sumber masalahnya, karena ada function call react anggap ada object baru maka sorting berubah yang buat use effect loop terus
+
   useEffect(() => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (sorting.length > 0) {
-      params.set('sort', sorting[0].id)
-      params.set('desc', String(sorting[0].desc))
-    } else {
-      params.delete('sort')
-      params.delete('desc')
-    }
-    router.push(`/dashboard?${params.toString()}`)
-  }, [table.getState().sorting, searchParams, router])
+  const params = new URLSearchParams(searchParams.toString())
+
+  if (sorting.length > 0) {
+    params.set('sort', sorting[0].id)
+    params.set('desc', String(sorting[0].desc))
+  } else {
+    params.delete('sort')
+    params.delete('desc')
+  }
+
+  router.push(`/dashboard?${params.toString()}`)
+}, [sorting])
 
   const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const query = e.target.value
